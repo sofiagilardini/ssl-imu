@@ -27,7 +27,7 @@ The repository implements a two-stage training approach:
 #### LOSO (Leave-One-Subject-Out) Training (`training/LOSO/`)
 - **Purpose**: Cross-subject generalization evaluation
 - **Strategy**: Train on all subjects except one, test on held-out subject
-- **Files**: `pretrain.py`, `finetune_earlystop.py`
+- **Files**: `pretrain.py`, `finetune.py`
 
 ### 2. Configuration System
 
@@ -95,6 +95,29 @@ Private dataset is not uploaded.
 - **Knee**: X, Y, Z
 - **Ankle**: X, Y, Z 
 
+### 5. Outputs and Results
+
+The system maintains comprehensive experiment tracking with config reproducibility, performance metrics across multiple seeds, and organized output structures for both training stages.
+
+#### Data Saved After Pretraining
+- **Model Checkpoints**: Trained encoder weights saved as `encoder.pth` files in user-specific directories
+- **Training Curves**: Loss history arrays (`train_losses.npy`, `val_losses.npy`) and corresponding loss plots (`loss_plot.png`)
+- **Configuration Files**: Copy of the experiment config used (`config_used.yaml`) for reproducibility
+- **Experiment Logging**: Start/end times and duration logged to `outputs/experiment_times.csv` with experiment metadata (exp_id, batch, user, subj_type)
+
+#### Data Saved After Finetuning
+- **Per-Seed Results**: Individual training curves and metrics for each random seed, including:
+  - Training/validation loss arrays and plots (`train_losses.npy`, `val_losses.npy`, `loss_curve.png`)
+  - Model evaluation results (R², MAE, RMSE scores) per user
+- **Aggregated Statistics**: Mean performance metrics across all seeds saved as regression statistics files
+- **Standard Deviation**: Variability measures across seeds stored as separate numpy arrays
+- **Results Directory**: Comprehensive regression statistics saved in both seed-specific and aggregated formats for analysis
+- **Experiment Metadata**: Same logging structure as pretraining with additional seed information
+
+#### Directory Structure
+- **Pretraining**: `outputs/pretrain/{batch}/{subj_type}/{encoder_hash}/`
+- **Finetuning**: `outputs/finetune/{batch}/{subj_type}/{exp_id}/` with nested seed and stats subdirectories
+- **Results**: `results/{batch}/{subj_type}/` containing final performance metrics and visualizations
 
 ## Reproduction Steps
 
@@ -102,7 +125,7 @@ Private dataset is not uploaded.
 ```bash
 # Install dependencies (create requirements.txt based on imports)
 pip install -r requirements.txt
-
+```
 
 ### 2. Data Preparation
 ```bash
@@ -115,7 +138,25 @@ import aux
 "
 ```
 
-### 3. Pretraining
+### 3. Configuration Generation
+
+#### For Standard Experiments (Non-Augmented Data)
+```bash
+# Generate configs for pretraining-finetuning and baseline regression
+python config_generation/generate_config.py
+```
+
+#### For Augmented Data Experiments
+```bash
+# Generate training sweep using augmented pretraining datasets
+python config_generation/generate_config_aug.py \
+    --stage pretr_finet \
+    --exp-batch F
+```
+
+**Note**: When configs are generated, they are automatically placed in `./config/experiments/todo/`.
+
+### 4. Pretraining
 
 Example pretraining for target-user config and LOSO config.
 
@@ -127,34 +168,49 @@ python training/pretrain.py config/experiments/done/expC_PF_TCNEncoder_0ee28910.
 python training/LOSO/pretrain.py config/experiments/done/expI_PF_TCNEncoder_3ef83076.yaml
 ```
 
-### 4. Finetuning
+### 5. Finetuning
 
 Example finetuning for target-user config and LOSO config.
-
 
 ```bash
 # Standard finetuning
 python training/finetune.py config/experiments/done/expC_PF_TCNEncoder_0ee28910.yaml
 
-# LOSO finetuning with early stopping
-python training/LOSO/finetune_earlystop.py config/experiments/done/expI_PF_TCNEncoder_3ef83076.yaml
+# LOSO finetuning
+python training/LOSO/finetune.py config/experiments/done/expI_PF_TCNEncoder_3ef83076.yaml
 ```
+
+### 6. Batch Execution
+
+The repository includes automated execution scripts in `./execute/`:
+
+- **`execute_target-ft.sh`**: Executes pretraining-finetuning with target-user finetuning or baseline regression
+- **`execute_LOSO.sh`**: Executes LOSO pretraining-finetuning experiments
+
+Both execute files read from `./config/experiments/todo/` and automatically execute the appropriate training pipeline based on the config files. The system ensures that pretraining/finetuning will fail if the wrong script is used, preventing confusion between different experiment types.
+
+### 7. Output Organization
+
+- **Outputs and Results**: Automatically saved by batch letter in `outputs/` and `results/` directories
+- **Run Logs**: Progress tracking logs generated during execution
+- **Experiment Times**: `outputs/experiment_times.csv` records training duration and metadata for all experiments
 
 ## Key Files and Directories
 
 - **`training/`**: Core training scripts
 - **`config/`**: Configuration files and data split settings
-- **`analysis/`**: Results analysis and visualization
-- **`results/`**: Experiment results organized by batch: updated at run-time but not uploaded due to data constraints.
-- **`outputs/`**: Model checkpoints and training logs: updated at run-time but not uploaded due to data constraints.
+- **`config_generation/`**: Scripts to generate experiment configurations
+- **`execute/`**: Automated execution scripts for batch experiments
+- **`results/`**: Experiment results organized by batch (updated at run-time but not uploaded due to data constraints)
+- **`outputs/`**: Model checkpoints and training logs (updated at run-time but not uploaded due to data constraints)
 - **`encoderZoo.py`**: Encoder architecture definitions
 - **`finetuneZoo.py`**: Finetuning model definitions
 - **`aux.py`**: Utility functions and helpers
 
-
 ## Results Structure
 
-Results are organized hierarchically and updated at run-time.
+Results are organized hierarchically and updated at run-time:
+
 ```
 results/
 ├── {exp_batch}/           # Experiment batch (C, F, G, H, I, J)
@@ -164,13 +220,26 @@ results/
         └── plots/                     # Visualization outputs
 ```
 
+## Experiment Tracking
+
+The system maintains comprehensive experiment tracking:
+
+- **Run Logs**: Progress tracking during execution
+- **Experiment Times**: `outputs/experiment_times.csv` records training duration and metadata
+- **Reproducibility**: Seeds are set to [42, 123, 999] by default for consistent results
+- **Configuration Preservation**: Each experiment saves its config for full reproducibility
+
 ## Notes
 
-- **Reproducibility**: Seeds are set to 42 by default
+- **Reproducibility**: Random splitting/indexing performed using random seed set to 42 by default
 - **Early Stopping**: LOSO experiments use early stopping with patience=10
 - **Data Augmentation**: Applied during training, not testing
 - **Personalization**: User-specific encoders can be trained for intra-subject scenarios
+- **Output Organization**: Results are automatically organized by experiment batch and subject type
 
 ## Contact
 
 For questions about this repository, please contact sg2169@cam.ac.uk
+
+
+-----
