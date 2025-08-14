@@ -1,0 +1,10 @@
+users: "all"
+activities: ["walking"]
+data_dir: "./data/augmented/rot2"
+split_save_dir: "./data/augmented/rot2/splits"
+window: 100
+stride: 20
+batch_size: 32 
+split_ratios: [0.6, 0.2, 0.15, 0.05]
+rotations: [-2, 2]
+split_id: 'rot2'

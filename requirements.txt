@@ -1,0 +1,22 @@
+# Core
+numpy>=1.22
+scipy>=1.8
+pandas>=1.4
+matplotlib>=3.5
+seaborn>=0.11
+scikit-learn>=1.1
+pyyaml>=6.0
+
+# ML + Deep Learning
+torch>=1.12
+torchvision>=0.13
+
+# Progress / Logging
+tqdm>=4.64
+
+# For reproducibility & hashing
+hashlib  # (built-in, does not need installation)
+random   # (built-in)
+
+# Time Series Analysis (for ARIMA baseline)
+statsmodels>=0.13

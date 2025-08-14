@@ -1,0 +1,8 @@
+users: "all"
+activities: ["walking"]
+data_dir: "./data/og"
+split_save_dir: "./data/og/walking/splits/withval"
+window: 100
+stride: 20
+batch_size: 32 
+split_ratios: [0.6, 0.2, 0.15, 0.05]
