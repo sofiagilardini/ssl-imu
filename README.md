@@ -131,12 +131,11 @@ pip install -r requirements.txt
 ```bash
 # Place your IMU data in data/og/walking/
 # Run data splitting (if not already done)
-python -c "
-import aux
-# Configure split parameters in config/split_config_withval.yaml
-# Run splitting process
-"
-```
+
+python process_save_splits.py # for normal data
+
+# or
+python process_save_splits_augmented.py # for augmented data
 
 ### 3. Configuration Generation
 
@@ -162,10 +161,10 @@ Example pretraining for target-user config and LOSO config.
 
 ```bash
 # For a specific experiment
-python training/pretrain.py config/experiments/done/expC_PF_TCNEncoder_0ee28910.yaml
+python training/pretrain.py config/experiments/todo/expC_PF_TCNEncoder_0ee28910.yaml
 
 # For LOSO pretraining
-python training/LOSO/pretrain.py config/experiments/done/expI_PF_TCNEncoder_3ef83076.yaml
+python training/LOSO/pretrain.py config/experiments/todo/expI_PF_TCNEncoder_3ef83076.yaml
 ```
 
 ### 5. Finetuning
@@ -174,10 +173,10 @@ Example finetuning for target-user config and LOSO config.
 
 ```bash
 # Standard finetuning
-python training/finetune.py config/experiments/done/expC_PF_TCNEncoder_0ee28910.yaml
+python training/finetune.py config/experiments/todo/expC_PF_TCNEncoder_0ee28910.yaml
 
 # LOSO finetuning
-python training/LOSO/finetune.py config/experiments/done/expI_PF_TCNEncoder_3ef83076.yaml
+python training/LOSO/finetune.py config/experiments/todo/expI_PF_TCNEncoder_3ef83076.yaml
 ```
 
 ### 6. Batch Execution
